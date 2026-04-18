@@ -1,0 +1,27 @@
+[
+    {
+        "baseFrequency": 0.01,
+        "elevation": 51.14,
+        "source_file": "raw_1768183331091.wav"
+    },
+    {
+        "baseFrequency": 0.08,
+        "elevation": 60.0,
+        "source_file": "raw_1767281238174.wav"
+    },
+    {
+        "baseFrequency": 0.0234,
+        "elevation": 43.38,
+        "source_file": "raw_1767606576600.wav"
+    },
+    {
+        "baseFrequency": 0.0655,
+        "elevation": 52.3,
+        "source_file": "raw_1773201301291.wav"
+    },
+    {
+        "baseFrequency": 0.0561,
+        "elevation": 10.0,
+        "source_file": "raw_1767947728050.wav"
+    }
+]

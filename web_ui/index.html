@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Recognition UI</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Import Google Font for Digital Clock Style -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    <!-- Import iro.js for Color Wheel (Joystick Style) -->
+    <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
+    <style>
+        /* Custom Font Face for Digital Effect (Fallback if Google Fonts fails) */
+        @font-face {
+            font-family: 'Digital-7';
+            src: url('https://cdnjs.cloudflare.com/ajax/libs/digital-7-mono/1.0.0/digital-7-mono.ttf') format('truetype');
+        }
+        
+        /* Art Text Style (KaiTi / Regular Script - Bold & Darker) */
+        .art-text {
+            font-family: "KaiTi", "STKaiti", "楷体", serif; /* Chinese KaiTi */
+            font-style: normal;
+            font-weight: 900; /* Extra Bold */
+            letter-spacing: 0px;
+            color: #8B4513; /* Initial Brown */
+            transition: color 0.2s ease;
+        }
+        
+        /* Digital Clock Number Style */
+        .digital-number {
+            font-family: 'Orbitron', 'Digital-7', monospace; 
+            letter-spacing: 2px;
+            color: #888888; /* Darker Grey matching text */
+            text-shadow: 0 0 2px rgba(136, 136, 136, 0.3);
+            display: inline-block;
+            min-width: 130px; /* Fixed width to prevent shifting */
+            text-align: center;
+        }
+
+        /* Color Control Panel Style */
+        #color-panel {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(20, 20, 20, 0.6); /* Semi-transparent dark bg */
+            backdrop-filter: blur(10px); /* Frosted glass effect */
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        #color-panel:hover {
+            background: rgba(20, 20, 20, 0.85);
+        }
+
+        .panel-title {
+            color: #fff;
+            font-family: sans-serif;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* SCI Color Grid */
+        .sci-colors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.2);
+            border-color: #fff;
+        }
+
+        /* Toggle Button */
+        #panel-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.02); /* Even more transparent (0.05 -> 0.02) */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            /* color: #fff; */ /* Emoji removed */
+            border: 1px solid rgba(255, 255, 255, 0.05); /* Very faint border (0.1 -> 0.05) */
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(1px); /* Slight blur */
+        }
+        
+        #panel-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Interface -->
+    <div class="main-interface">
+        <!-- Background Layers (Moved Inside) -->
+        <div class="island"></div>
+        <div class="islandt"></div>
+        <div class="hatch"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <!-- Spinner Integration -->
+            <div class="spinner-container">
+                <div class="spinner">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+            <span id="status-text" style="margin-left: 10px; font-weight: bold;">SYSTEM READY</span>
+        </div>
+
+        <!-- Task List (Replaced with Simulation Buttons) -->
+        <div class="task-list">
+            
+            <!-- [DEBUG BUTTONS HIDDEN]
+            <button class="task-item neo-box" onclick="showWarning('DEBUG: 您已经连续坐了 40 分钟，请起来活动一下！')">
+                <span>⚠️ 测试久坐弹窗 (Sit Alert)</span>
+            </button>
+            <button class="task-item neo-box" onclick="showWarning('DEBUG: 您已经 30 分钟没喝水了，请补充水分！')">
+                <span>🥤 测试喝水弹窗 (Drink Alert)</span>
+            </button>
+            -->
+            
+        </div>
+
+        <!-- Monitor Stats (KaiTi & Digital Style) -->
+        <div class="monitor-stats" style="margin: 0 20px 40px 20px; text-align: center; position: relative; z-index: 5;">
+            
+            <!-- Item 1: Sit -->
+            <div style="margin-bottom: 5px; display: flex; align-items: baseline; justify-content: center; text-shadow: 1px 1px rgba(0,0,0,0.9);">
+                <!-- Original Colored Emoji -->
+                <span style="font-size: 1.8rem; margin-right: 8px; align-self: center;">🪑</span>
+                <span class="art-text" style="font-size: 1.6rem; margin-right: 2px;">已</span>
+                <span id="sit-timer" class="digital-number" style="font-size: 3.2rem; font-weight: 900; line-height: 1;">0.0</span>
+                <span class="art-text" style="font-size: 1.6rem; margin-left: 2px;">未起身</span>
+            </div>
+            
+            <!-- Item 2: Drink -->
+            <div style="display: flex; align-items: baseline; justify-content: center; text-shadow: 1px 1px rgba(0,0,0,0.9);">
+                <!-- Original Colored Emoji -->
+                <span style="font-size: 1.8rem; margin-right: 8px; align-self: center;">🥤</span>
+                <span class="art-text" style="font-size: 1.6rem; margin-right: 2px;">已</span>
+                <span id="drink-timer" class="digital-number" style="font-size: 3.2rem; font-weight: 900; line-height: 1;">0.0</span>
+                <span class="art-text" style="font-size: 1.6rem; margin-left: 2px;">未喝水</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Color Control Panel -->
+    <div id="color-panel">
+        <div class="panel-title">Color Control</div>
+        <!-- Iro.js Container -->
+        <div id="color-picker-container"></div>
+        
+        <div class="panel-title" style="margin-top: 10px;">SCI Palette</div>
+        <div class="sci-colors">
+            <!-- NPG Red (Nature) -->
+            <div class="color-swatch" style="background-color: #E64B35;" onclick="updateColor('#E64B35')" title="NPG Red"></div>
+            <!-- NPG Blue -->
+            <div class="color-swatch" style="background-color: #4DBBD5;" onclick="updateColor('#4DBBD5')" title="NPG Blue"></div>
+            <!-- NPG Green -->
+            <div class="color-swatch" style="background-color: #00A087;" onclick="updateColor('#00A087')" title="NPG Green"></div>
+            <!-- Lancet Navy -->
+            <div class="color-swatch" style="background-color: #00468B;" onclick="updateColor('#00468B')" title="Lancet Navy"></div>
+            <!-- IGV Orange -->
+            <div class="color-swatch" style="background-color: #FF9900;" onclick="updateColor('#FF9900')" title="IGV Orange"></div>
+            <!-- Elegant Purple -->
+            <div class="color-swatch" style="background-color: #8073AC;" onclick="updateColor('#8073AC')" title="Elegant Purple"></div>
+            <!-- Classic Brown (Current) -->
+            <div class="color-swatch" style="background-color: #8B4513;" onclick="updateColor('#8B4513')" title="Classic Brown"></div>
+            <!-- Dark Grey -->
+            <div class="color-swatch" style="background-color: #888888;" onclick="updateColor('#888888')" title="Dark Grey"></div>
+            <!-- Deep Black -->
+            <div class="color-swatch" style="background-color: #000000;" onclick="updateColor('#000000')" title="Deep Black"></div>
+        </div>
+    </div>
+    
+    <!-- Panel Toggle Button (Empty Circle) -->
+    <!-- Single click: Toggle Color Panel (Debounced) -->
+    <!-- Double click: Toggle Monitor Stats Visibility -->
+    <div id="panel-toggle" onclick="handlePanelClick()" ondblclick="handlePanelDoubleClick()"></div>
+
+    <!-- Hidden Dashboard Overlay (Empty now, as background moved) -->
+    <div class="dashboard-overlay">
+    </div>
+
+    <!-- 弹窗提醒 (Brutalist Warning Card) -->
+    <div id="warning-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center;">
+        <div class="brutalist-card">
+          <div class="brutalist-card__header">
+            <div class="brutalist-card__icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
+              </svg>
+            </div>
+            <div class="brutalist-card__alert">WARNING</div>
+          </div>
+          <div class="brutalist-card__message" id="warning-message">
+            提醒文本...
+          </div>
+          <div class="brutalist-card__actions">
+            <a class="brutalist-card__button brutalist-card__button--read" href="#" onclick="dismissWarning()">OKAY</a>
+          </div>
+        </div>
+    </div>
+
+    <!-- SVG Filters Definition (Hidden but accessible) -->
+    <svg height="0" width="0" style="position: absolute; visibility: hidden;">
+        <filter id="octave1">
+            <!-- [Modified] Scaled up baseFrequency to zoom out terrain -->
+            <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o2"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.0024" numOctaves="3" seed="4" result="o3"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="o4"></feTurbulence>
+
+            <feMerge result="finalIsland">
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o3"></feMergeNode>
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o3"></feMergeNode>
+            </feMerge>
+
+            <feGaussianBlur in="finalIsland" stdDeviation="2" result="noiseo"></feGaussianBlur>
+
+            <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o2"></feTurbulence>
+
+            <feMerge result="noiseo">
+                <feMergeNode in="o2"></feMergeNode>
+                <feMergeNode in="o4"></feMergeNode>
+                <feMergeNode in="noiseo"></feMergeNode>
+            </feMerge>
+
+            <feGaussianBlur in="noiseo" stdDeviation="2" result="noiseo"></feGaussianBlur>
+
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="4" result="o2"></feTurbulence>
+
+            <feMerge result="noiseo">
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="noiseo"></feMergeNode>
+            </feMerge>
+
+            <feGaussianBlur in="noiseo" stdDeviation="2" result="noiseo"></feGaussianBlur>
+
+            <feDiffuseLighting in="noiseo" surfaceScale="80" diffuseConstant="1.2" lighting-color="#d7bb98" result="lit">
+                <feDistantLight azimuth="90" elevation="1"></feDistantLight>
+            </feDiffuseLighting>
+
+            <feBlend in="lit" in2="SourceGraphic" mode="normal"></feBlend>
+        </filter>
+
+        <filter id="octave2">
+            <!-- [Modified] Scaled up baseFrequency to zoom out terrain -->
+            <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o2"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.0024" numOctaves="3" seed="4" result="o3"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" result="o4"></feTurbulence>
+            <feMerge result="finalIsland">
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o3"></feMergeNode>
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o3"></feMergeNode>
+            </feMerge>
+            <feGaussianBlur in="finalIsland" stdDeviation="2" result="noiseo"></feGaussianBlur>
+            <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o2"></feTurbulence>
+            <feMerge result="noiseo">
+                <feMergeNode in="o2"></feMergeNode>
+                <feMergeNode in="o4"></feMergeNode>
+                <feMergeNode in="noiseo"></feMergeNode>
+            </feMerge>
+            <feGaussianBlur in="noiseo" stdDeviation="2" result="noiseo"></feGaussianBlur>
+            <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="4" result="o1"></feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="4" result="o2"></feTurbulence>
+            <feMerge result="noiseo">
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="o1"></feMergeNode>
+                <feMergeNode in="noiseo"></feMergeNode>
+            </feMerge>
+            <feGaussianBlur in="noiseo" stdDeviation="2" result="noiseo"></feGaussianBlur>
+            <feDiffuseLighting in="noiseo" surfaceScale="80" diffuseConstant="1.2" lighting-color="#d1bf96" result="lit">
+                <feDistantLight azimuth="-90" elevation=""></feDistantLight>
+            </feDiffuseLighting>
+            <feBlend in="lit" in2="SourceGraphic" mode="normal"></feBlend>
+        </filter>
+    </svg>
+
+    <!-- Animation Logic -->
+    <script>
+        // --- Warning Modal Logic ---
+        window.showWarning = (message) => {
+            const modal = document.getElementById('warning-modal');
+            const msgEl = document.getElementById('warning-message');
+            if (modal && msgEl) {
+                msgEl.innerText = message;
+                modal.style.display = 'flex';
+            }
+        };
+
+        window.dismissWarning = () => {
+            const modal = document.getElementById('warning-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            // 通知 Python 后端清除报警状态
+            if (window.pywebview && window.pywebview.api) {
+                window.pywebview.api.clear_monitor_alerts();
+            }
+        };
+
+        // --- Color Control Functions ---
+            window.applyColor = (hex) => {
+                const artTexts = document.querySelectorAll('.art-text');
+                artTexts.forEach(el => el.style.color = hex);
+                // Save color preference
+                localStorage.setItem('monitorTextColor', hex);
+            };
+
+            window.updateColor = (hex) => {
+                // Update iro.js (will trigger color:change event)
+                if (colorPicker) colorPicker.color.hexString = hex;
+            };
+
+            window.toggleColorPanel = () => {
+                const panel = document.getElementById('color-panel');
+                if (panel.style.display === 'none') {
+                    panel.style.display = 'flex';
+                } else {
+                    panel.style.display = 'none';
+                }
+            };
+            
+            window.toggleMonitorStats = () => {
+                const stats = document.querySelector('.monitor-stats');
+                if (stats) {
+                    if (stats.style.opacity === '0' || stats.style.opacity === '') {
+                        // Show
+                        stats.style.opacity = '1';
+                        stats.style.pointerEvents = 'auto'; // Re-enable interactions if any
+                    } else {
+                        // Hide (using opacity for smooth transition if we add CSS transition later)
+                        stats.style.opacity = '0';
+                        stats.style.pointerEvents = 'none'; // Click-through when hidden
+                    }
+                    // Save preference
+                    localStorage.setItem('monitorStatsVisible', stats.style.opacity);
+                }
+            };
+            
+            // --- Click/Double Click Handling Logic ---
+            let clickTimeout = null;
+            
+            window.handlePanelClick = () => {
+                // If a timer is already running, it means this is likely a double click
+                // But we wait for the timer to expire to confirm it's a SINGLE click
+                if (clickTimeout) {
+                    clearTimeout(clickTimeout);
+                    clickTimeout = null;
+                    // Double click detected (handled by ondblclick, but we clear the timer here to prevent single click action)
+                    return; 
+                }
+                
+                // Set a timer to execute single click action
+                clickTimeout = setTimeout(() => {
+                    toggleColorPanel();
+                    clickTimeout = null;
+                }, 250); // 250ms delay to wait for potential second click
+            };
+            
+            window.handlePanelDoubleClick = () => {
+                // Clear any pending single click action immediately
+                if (clickTimeout) {
+                    clearTimeout(clickTimeout);
+                    clickTimeout = null;
+                }
+                toggleMonitorStats();
+            };
+            
+            // Initialize panel state (hidden by default or visible?)
+            // Let's keep it visible initially for user to see
+            // document.getElementById('color-panel').style.display = 'none';
+            
+            // Initialize Monitor Stats Visibility
+            document.addEventListener("DOMContentLoaded", () => {
+                 const savedVisibility = localStorage.getItem('monitorStatsVisible');
+                 const stats = document.querySelector('.monitor-stats');
+                 if (stats) {
+                     // Default is hidden (opacity: 0). If saved as '1', show it.
+                     // Note: We need to set transition property here or in CSS for smooth effect
+                     stats.style.transition = 'opacity 0.5s ease';
+                     if (savedVisibility === '1') {
+                         stats.style.opacity = '1';
+                         stats.style.pointerEvents = 'auto';
+                     } else {
+                         stats.style.opacity = '0';
+                         stats.style.pointerEvents = 'none';
+                     }
+                 }
+            });
+
+            // --- Background Animation Logic ---
+        // Mathematical Logic:
+        // The background uses 'Fractal Noise' (Perlin Noise) generated by <feTurbulence> SVG filters.
+        // It is then processed by <feDiffuseLighting> to create a 3D topographic/terrain effect.
+        // To animate it ("fluctuate" or "iterate"), we modulate the 'baseFrequency' attribute.
+        // Changing 'baseFrequency' stretches or compresses the noise pattern, creating a fluid motion.
+        
+        // --- Color Picker Logic ---
+        let colorPicker = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // [Fix] White Border Issue: Fade-in after load
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+            }, 100);
+
+            // Load saved color preference
+            const savedColor = localStorage.getItem('monitorTextColor') || "#8B4513";
+
+            // Initialize Iro.js Color Picker
+            colorPicker = new iro.ColorPicker("#color-picker-container", {
+                width: 120, // Compact size
+                color: savedColor, // Use saved color or default brown
+                layout: [
+                    { 
+                        component: iro.ui.Wheel, // Joystick-like wheel
+                        options: {} 
+                    },
+                    { 
+                        component: iro.ui.Slider, // Value/Brightness slider
+                        options: { sliderType: 'value' } 
+                    }
+                ]
+            });
+
+            // Apply initial color immediately (without triggering change event loop)
+            const artTexts = document.querySelectorAll('.art-text');
+            artTexts.forEach(el => el.style.color = savedColor);
+
+            // Listen to color changes
+            colorPicker.on('color:change', function(color) {
+                // Update text color
+                const hex = color.hexString;
+                const texts = document.querySelectorAll('.art-text');
+                texts.forEach(el => el.style.color = hex);
+                
+                // Save to localStorage
+                localStorage.setItem('monitorTextColor', hex);
+            });
+            
+            // Hide panel by default to keep UI clean
+            document.getElementById('color-panel').style.display = 'none';
+
+            const turbulences = document.querySelectorAll('feTurbulence');
+            
+            // Store initial frequencies to oscillate around them
+            const initialFreqs = Array.from(turbulences).map(t => {
+                return parseFloat(t.getAttribute('baseFrequency')) || 0.001;
+            });
+
+            let time = 0;
+            
+            // --- Spinner Animation Logic ---
+            // Using requestAnimationFrame for smooth, physics-based rotation.
+            // Implements Linear Interpolation (Lerp) for inertia/damping effect.
+            
+            const spinner = document.querySelector('.spinner');
+            let currentSpeed = 0;
+            let targetSpeed = 0;
+            let currentRotation = 0;
+            
+            // Acceleration configurations
+            // Processing: Needs high acceleration to reach speed quickly
+            // Recording: Moderate acceleration for a "heavier" feel
+            // Idle: Deceleration
+            let currentAcceleration = 0.05; 
+
+            // --- Hacker Text Scramble Logic ---
+            const statusElement = document.getElementById("status-text");
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?";
+            let scrambleInterval = null;
+
+            window.updateStatus = (speed, newText) => {
+                // 1. Update Spinner Speed & Acceleration Strategy
+                targetSpeed = speed;
+                
+                // Determine acceleration based on target state
+                if (speed >= 7) { 
+                    // Processing (Speed ~8): Fast acceleration
+                    currentAcceleration = 0.3; 
+                } else if (speed >= 3) {
+                    // Recording (Speed ~4): Moderate acceleration (User requested "moderate, not too small")
+                    currentAcceleration = 0.06; 
+                } else {
+                    // Idle (Speed ~0.5): Standard deceleration
+                    currentAcceleration = 0.1; 
+                }
+
+                // 2. Scramble Text Effect
+                let iteration = 0;
+                
+                clearInterval(scrambleInterval);
+                
+                scrambleInterval = setInterval(() => {
+                    statusElement.innerText = newText
+                        .split("")
+                        .map((letter, index) => {
+                            if(index < iteration) {
+                                return newText[index];
+                            }
+                            return chars[Math.floor(Math.random() * chars.length)];
+                        })
+                        .join("");
+                    
+                    if(iteration >= newText.length) { 
+                        clearInterval(scrambleInterval);
+                    }
+                    
+                    iteration += 1 / 2; // Controls speed (higher denominator = slower resolve)
+                }, 30); // Frame rate of the scramble effect
+            };
+            
+            // Initial call to set default speed (optional, if needed)
+            // window.updateStatus(0.2, 'SYSTEM READY');
+
+            let lastFrameTime = 0;
+            const targetFPS = 30; // [Restored] Standard FPS (60 -> 30) per user request
+            const frameInterval = 1000 / targetFPS;
+
+            // [New] Independent Background FPS Control
+            let lastBackgroundTime = 0;
+            const backgroundFPS = 5; // [Restored] Low FPS for background as requested
+            const backgroundInterval = 1000 / backgroundFPS;
+            
+            // [Fix] Start with idle rotation
+            targetSpeed = 0.5; 
+            currentSpeed = 0.5;
+
+            // --- Terrain Animation Variables ---
+            // Simulation Data (from terrain_params.json)
+            const terrainStates = [
+                { baseFrequency: 0.01, elevation: 51.14 },
+                { baseFrequency: 0.08, elevation: 60.0 },
+                { baseFrequency: 0.0234, elevation: 43.38 },
+                { baseFrequency: 0.0655, elevation: 52.3 },
+                { baseFrequency: 0.0561, elevation: 10.0 }
+            ];
+
+            // Lerp factor for smooth transition between states
+            const terrainLerpFactor = 0.1; 
+
+            // Light Animation Variables
+            const distantLights = document.querySelectorAll('feDistantLight');
+            // Store initial azimuths to oscillate around
+            const initialAzimuths = Array.from(distantLights).map(l => parseFloat(l.getAttribute('azimuth')) || 0);
+            
+            // Random Seed Generation (Single Global Seed)
+            // 之前的种子是 4 (The original seed was 4)
+            // We generate ONE random seed for ALL layers to maintain the coherent "style" of the terrain.
+            // Using different seeds for each layer caused the "ugly" messy look.
+            const globalSeed = Math.floor(Math.random() * 10000);
+            console.log("Current Terrain Seed:", globalSeed); // Log for reference
+            
+            turbulences.forEach(turb => {
+                turb.setAttribute('seed', globalSeed);
+            });
+            
+            // [New] Light Intensity Control
+            // We modify the 'diffuseConstant' attribute of <feDiffuseLighting>
+            // Default was 1.2
+            const diffuseLightings = document.querySelectorAll('feDiffuseLighting');
+            const targetLightIntensity = 1.5; // <--- 修改这里: 增大数值提高亮度 (例如 1.5, 2.0)，减小降低亮度 (例如 0.8)
+            diffuseLightings.forEach(dl => dl.setAttribute('diffuseConstant', targetLightIntensity));
+
+            // We use an array to track current/target for EACH turbulence element 
+            const terrainData = Array.from(turbulences).map(turb => {
+                const baseFreq = parseFloat(turb.getAttribute('baseFrequency')) || 0.01;
+                return {
+                    initialFreq: baseFreq, // Store original value for scaling
+                    currentFreqX: baseFreq,
+                    currentFreqY: baseFreq,
+                    targetFreqX: baseFreq,
+                    targetFreqY: baseFreq
+                };
+            });
+
+            // --- Debug Controls Logic (Commented out) ---
+            /*
+            const debugControls = {
+                freq: document.getElementById('param-freq'),
+                scale: document.getElementById('param-scale'),
+                elevation: document.getElementById('param-elevation'),
+                brightness: document.getElementById('param-brightness'),
+                contrast: document.getElementById('param-contrast')
+            };
+            
+            const debugDisplays = {
+                freq: document.getElementById('val-freq'),
+                scale: document.getElementById('val-scale'),
+                elevation: document.getElementById('val-elevation'),
+                brightness: document.getElementById('val-brightness'),
+                contrast: document.getElementById('val-contrast')
+            };
+
+            // 1. Base Frequency (Zoom)
+            if(debugControls.freq) {
+                debugControls.freq.addEventListener('input', (e) => {
+                    const multiplier = parseFloat(e.target.value);
+                    debugDisplays.freq.innerText = multiplier.toFixed(1);
+                    
+                    // Scale all turbulence layers relative to their INITIAL frequency
+                    terrainData.forEach(data => {
+                        // Update targets (and current immediately for responsiveness in debug)
+                        data.targetFreqX = data.initialFreq * multiplier;
+                        data.targetFreqY = data.initialFreq * multiplier;
+                        data.currentFreqX = data.targetFreqX;
+                        data.currentFreqY = data.targetFreqY;
+                    });
+                });
+            }
+
+            // 2. Surface Scale (Height)
+            const diffuseLighting = document.querySelectorAll('feDiffuseLighting');
+            if(debugControls.scale) {
+                debugControls.scale.addEventListener('input', (e) => {
+                    const val = e.target.value;
+                    debugDisplays.scale.innerText = val;
+                    diffuseLighting.forEach(dl => dl.setAttribute('surfaceScale', val));
+                });
+            }
+
+            // 3. Light Elevation (Angle)
+            if(debugControls.elevation) {
+                debugControls.elevation.addEventListener('input', (e) => {
+                    const val = e.target.value;
+                    debugDisplays.elevation.innerText = val;
+                    distantLights.forEach(l => l.setAttribute('elevation', val));
+                });
+            }
+
+            // 4 & 5. Brightness & Contrast (CSS)
+            const islands = document.querySelectorAll('.island, .islandt');
+            function updateCSSFilters() {
+                const b = debugControls.brightness.value;
+                const c = debugControls.contrast.value;
+                debugDisplays.brightness.innerText = b;
+                debugDisplays.contrast.innerText = c;
+                
+                // Actually, .island uses #octave1 and .islandt uses #octave2
+                // We should respect the original URL
+                document.querySelector('.island').style.filter = `url(#octave1) brightness(${b}) contrast(${c})`;
+                document.querySelector('.islandt').style.filter = `url(#octave2) brightness(${b}) contrast(${c})`;
+            }
+            if(debugControls.brightness && debugControls.contrast) {
+                debugControls.brightness.addEventListener('input', updateCSSFilters);
+                debugControls.contrast.addEventListener('input', updateCSSFilters);
+            }
+            */
+
+
+            // Example function to trigger a change (can be called from elsewhere)
+            window.updateTerrainState = (multiplier) => {
+                // To scale the terrain, we multiply the base frequency of ALL layers
+                terrainData.forEach(data => {
+                    data.targetFreqX = data.currentFreqX * multiplier;
+                    data.targetFreqY = data.currentFreqY * multiplier;
+                });
+            };
+
+            // [New] Monitor Status Polling
+            setInterval(() => {
+                // Ensure pywebview API is available
+                if (window.pywebview && window.pywebview.api && window.pywebview.api.get_monitor_status) {
+                    window.pywebview.api.get_monitor_status().then(status => {
+                        if (status) {
+                            const sitTimer = document.getElementById('sit-timer');
+                            const drinkTimer = document.getElementById('drink-timer');
+                            
+                            // [Fix] Ensure both numbers have 1 decimal place for symmetry
+                            if (sitTimer) {
+                                const sitVal = parseFloat(status.sitting_duration);
+                                sitTimer.innerText = isNaN(sitVal) ? "0.0" : sitVal.toFixed(1);
+                            }
+                            if (drinkTimer) {
+                                const drinkVal = parseFloat(status.last_drink_interval);
+                                drinkTimer.innerText = isNaN(drinkVal) ? "0.0" : drinkVal.toFixed(1);
+                            }
+                        }
+                    }).catch(err => {
+                        // console.log("Monitor status fetch failed:", err);
+                    });
+                }
+            }, 1000); // Poll every second
+
+            function animate(currentTime) {
+                requestAnimationFrame(animate);
+
+                // 帧率限制逻辑 (Controls Spinner smoothness)
+                const deltaTime = currentTime - lastFrameTime;
+                if (deltaTime < frameInterval) {
+                    return;
+                }
+                lastFrameTime = currentTime - (deltaTime % frameInterval);
+
+                // 1. Background Animation (Restored & Enhanced)
+                if (currentTime - lastBackgroundTime > backgroundInterval) {
+                    lastBackgroundTime = currentTime;
+                    
+                    // A. Smooth Interpolation (Lerp) for EACH layer
+                    turbulences.forEach((turb, index) => {
+                        const data = terrainData[index];
+                        
+                        if (Math.abs(data.targetFreqX - data.currentFreqX) > 0.0001 || 
+                            Math.abs(data.targetFreqY - data.currentFreqY) > 0.0001) {
+                            
+                            data.currentFreqX += (data.targetFreqX - data.currentFreqX) * terrainLerpFactor;
+                            data.currentFreqY += (data.targetFreqY - data.currentFreqY) * terrainLerpFactor;
+
+                            turb.setAttribute('baseFrequency', `${data.currentFreqX} ${data.currentFreqY}`);
+                        }
+                    });
+
+                    // B. Light Rotation (Simulate "Turning/Moving" without deformation)
+                    // 360-degree clockwise rotation, 60 seconds per full cycle
+                    // Formula: (currentTime / period_ms) * 360 % 360
+                    // 60 seconds = 60000 ms
+                    const rotationPeriod = 60000;
+                    // Note: SVG azimuth is clockwise. 
+                    // To ensure smooth continuous rotation, we just calculate the angle based on time.
+                    const currentAzimuth = (currentTime / rotationPeriod) * 360;
+                    
+                    distantLights.forEach((light, index) => {
+                        const baseAzimuth = initialAzimuths[index];
+                        // Add baseAzimuth to maintain relative offsets between lights if any
+                        // But since we want a full 360 spin, the offset just determines the "starting" phase
+                        light.setAttribute('azimuth', (baseAzimuth + currentAzimuth) % 360);
+                    });
+                }
+
+                // 2. Spinner Animation (Runs at targetFPS = 30)
+                // Constant Acceleration Physics (Simulating Inertia)
+                // Instead of Lerp (exponential), we use linear speed change for better weight/inertia feel
+                
+                const diff = targetSpeed - currentSpeed;
+                
+                // Apply acceleration
+                if (Math.abs(diff) < currentAcceleration) {
+                    currentSpeed = targetSpeed;
+                } else {
+                    currentSpeed += Math.sign(diff) * currentAcceleration;
+                }
+                
+                // Accumulate rotation based on current speed
+                // Base speed multiplier: 2 degrees per frame at 1x speed
+                // 降低旋转速度系数 (2 -> 0.8)
+                currentRotation += currentSpeed * 0.8; 
+
+                // Apply rotation transform
+                // Combining the complex rotation from the original CSS keyframes
+                // Original CSS: transform: rotate(45deg) rotateX(-25deg) rotateY(25deg); -> ...
+                // We simplify to a continuous rotation for the "spinning" effect while maintaining the 3D angle
+                // Let's rotate primarily on Y axis to simulate the spinning, while keeping the 45deg tilt
+                
+                // Note: The original CSS animation was complex:
+                // 0% { transform: rotate(45deg) rotateX(-25deg) rotateY(25deg); }
+                // 100% { transform: rotate(45deg) rotateX(-385deg) rotateY(385deg); }
+                // It rotated X and Y simultaneously.
+                
+                // Let's replicate that continuous rotation logic:
+                // We'll use currentRotation for both X and Y components to match the original style
+                // but offset by the initial angles.
+                
+                const rotX = -25 - currentRotation;
+                const rotY = 25 + currentRotation;
+                
+                spinner.style.transform = `rotate(45deg) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            }
+
+            requestAnimationFrame(animate);
+        });
+    </script>
+
+</body>
+</html>

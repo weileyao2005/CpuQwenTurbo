@@ -1,0 +1,41 @@
+# Python & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.model_cache/
+.numba_cache/
+joblib/
+
+# IDE & Editor
+.idea/
+.trae/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Audio / Media (Ignore all except specific test samples)
+*.wav
+!test_audio.wav
+!test_audio_short.wav
+!silent.wav
+!qwen-asr/samples/*.wav
+*.mp3
+*.mp4
+*.aac
+*.flac
+
+# Models & Weights
+*.pt
+*.onnx
+*.bin
+!shared_audio.bin
+*.safetensors
+
+# Logs & Temporary Files
+*.log
+tmp/
+temp/

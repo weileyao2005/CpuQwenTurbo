@@ -1,0 +1,9 @@
+faster-whisper
+requests>=2.31.0
+keyboard
+funasr
+modelscope
+torch
+torchaudio
+
+

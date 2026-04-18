@@ -1,0 +1,355 @@
+:root {
+  /* Base Theme Variables */
+  --bg-color: #111;
+  --main-color: #fefefe;
+  --font-color: #fefefe;
+  --font-color-sub: #7e7e7e;
+  --border-width: 2px;
+  --shadow-offset: 4px;
+  --active-offset: 3px;
+}
+
+html, body {
+  background-color: #000000 !important; /* Force pure black background to blend with desktop */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: var(--font-color);
+  font-family: 'Courier New', Courier, monospace; 
+  display: flex;
+  justify-content: flex-start; /* Align to top-left */
+  align-items: flex-start;     /* Align to top-left */
+  min-height: 100vh;
+  overflow: hidden; 
+  opacity: 0; /* [Fix] Initial hidden for fade-in */
+  transition: opacity 0.5s ease-in-out; /* [Fix] Smooth fade-in */
+}
+
+body.loaded {
+  opacity: 1; /* [Fix] Fade-in state */
+}
+
+/* Neo-Brutalism Utility Class */
+.neo-box {
+  background-color: var(--bg-color);
+  border: var(--border-width) solid var(--main-color);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) var(--main-color);
+  transition: transform 0.1s, box-shadow 0.1s;
+  border-radius: 6px; 
+}
+
+.neo-box:active {
+  box-shadow: 0px 0px var(--main-color);
+  transform: translate(var(--active-offset), var(--active-offset));
+}
+
+/* Main Interface Layout */
+.main-interface {
+  /* [Fix] Make UI responsive to window size.
+     Width/Height: 100vw/vh minus shadow offset (4px) and a small buffer (2px) = 6px.
+     This ensures the top-left attaches to the window corner, while bottom-right leaves space for the shadow.
+  */
+  width: calc(100vw - 6px); 
+  height: calc(100vh - 6px);
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+  overflow: hidden; 
+  background-color: var(--bg-color); 
+  border: 2px solid var(--main-color); 
+  border-radius: 12px; 
+  box-shadow: 4px 4px #888888; 
+  transition: none; 
+  margin: 0; /* Align to top-left */
+}
+
+/* Status Bar */
+.status-bar {
+  height: 60px;
+  border-bottom: var(--border-width) solid var(--main-color);
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  z-index: 2; /* Ensure content is above background */
+  position: relative;
+}
+
+/* Task List Area */
+.task-list {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 2; /* Ensure content is above background */
+  position: relative;
+}
+
+/* Task Item Styling */
+.task-item {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  cursor: pointer;
+  border-radius: 5px; /* Slight radius as per base_theme */
+  /* Button reset styles if it's a button element */
+  background: none;
+  background-color: var(--bg-color); /* Explicit background */
+  color: var(--font-color); /* White text */
+  text-align: left;
+  font-family: inherit; /* Inherit monospace font */
+}
+
+.task-item input[type="checkbox"] {
+  margin-right: 15px;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--main-color);
+  cursor: pointer;
+}
+
+.task-item span {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Recording Spinner (Adapted from recording_spinner.md) */
+.spinner-container {
+  /* Container to scale down the spinner */
+  transform: scale(0.6); 
+  transform-origin: left center;
+  width: 44px; /* Original size */
+  height: 44px;
+  perspective: 800px; /* Perspective for depth perception */
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  /* Animation removed to be controlled by JS */
+  /* animation: spinner-y0fdc1 2s infinite ease; */
+  transform-style: preserve-3d;
+}
+
+.spinner > div {
+  background-color: rgba(0, 10, 30, 0.5); /* Slightly darker semi-transparent fill (0.4 -> 0.5) */
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  border: 2px solid rgba(0, 77, 255, 0.8); /* Semi-transparent blue border */
+  box-shadow: inset 0 0 15px rgba(0, 77, 255, 0.3); /* Inner glow for glass feel */
+}
+
+.spinner div:nth-of-type(1) {
+  transform: translateZ(-22px) rotateY(180deg);
+}
+
+.spinner div:nth-of-type(2) {
+  transform: rotateY(-270deg) translateX(50%);
+  transform-origin: top right;
+}
+
+.spinner div:nth-of-type(3) {
+  transform: rotateY(270deg) translateX(-50%);
+  transform-origin: center left;
+}
+
+.spinner div:nth-of-type(4) {
+  transform: rotateX(90deg) translateY(-50%);
+  transform-origin: top center;
+}
+
+.spinner div:nth-of-type(5) {
+  transform: rotateX(-90deg) translateY(50%);
+  transform-origin: bottom center;
+}
+
+.spinner div:nth-of-type(6) {
+  transform: translateZ(22px);
+}
+
+@keyframes spinner-y0fdc1 {
+  0% {
+    transform: rotate(45deg) rotateX(-25deg) rotateY(25deg);
+  }
+  50% {
+    transform: rotate(45deg) rotateX(-385deg) rotateY(25deg);
+  }
+  100% {
+    transform: rotate(45deg) rotateX(-385deg) rotateY(385deg);
+  }
+}
+
+/* Dashboard Overlay (from dashboard_background.md) */
+.dashboard-overlay {
+  display: none; /* Default hidden */
+  /* display: block; */ /* [Debug] Commented out */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100;
+  /* background-color: var(--bg-color); */ /* Transparent to see background behind */
+  background: transparent;
+  pointer-events: none; /* Let clicks pass through to controls underneath if any */
+}
+
+/* Enable pointer events for the debug panel */
+.debug-controls {
+  pointer-events: auto;
+}
+
+/* Background Layers */
+.island {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.65;
+  width: 100%;
+  height: 100%;
+  transform: scale(1);
+  background: rgb(52, 65, 73);
+  filter: url(#octave1) brightness(6) contrast(1.2);
+  z-index: 0; /* Background level */
+}
+
+.islandt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.5;
+  width: 100%;
+  height: 100%;
+  transform: scale(1);
+  background: rgb(52, 65, 73);
+  filter: url(#octave2) brightness(6) contrast(1.2);
+  z-index: 0; /* Background level */
+}
+
+/* Brutalist Warning Card */
+.brutalist-card {
+  width: 320px;
+  max-width: 90%;
+  border: 4px solid #000;
+  background-color: #fff;
+  padding: 1.5rem;
+  box-shadow: 10px 10px 0 #000;
+  font-family: "Arial", sans-serif;
+  pointer-events: auto; /* Ensure clicks work */
+}
+
+.brutalist-card__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #000;
+  padding-bottom: 1rem;
+}
+
+.brutalist-card__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+  padding: 0.5rem;
+}
+
+.brutalist-card__icon svg {
+  height: 1.5rem;
+  width: 1.5rem;
+  fill: #fff;
+}
+
+.brutalist-card__alert {
+  font-weight: 900;
+  color: #000;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.brutalist-card__message {
+  margin-top: 1rem;
+  color: #000;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border-bottom: 2px solid #000;
+  padding-bottom: 1rem;
+  font-weight: 600;
+}
+
+.brutalist-card__actions {
+  margin-top: 1rem;
+}
+
+.brutalist-card__button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 3px solid #000;
+  background-color: #fff;
+  color: #000;
+  position: relative;
+  transition: all 0.2s ease;
+  box-shadow: 5px 5px 0 #000;
+  overflow: hidden;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.brutalist-card__button--read {
+  background-color: #000;
+  color: #fff;
+}
+
+.brutalist-card__button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: all 0.6s;
+}
+
+.brutalist-card__button:hover::before {
+  left: 100%;
+}
+
+.brutalist-card__button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #000;
+}
+
+.brutalist-card__button--read:hover {
+  background-color: #ff0000;
+  border-color: #ff0000;
+  color: #fff;
+  box-shadow: 7px 7px 0 #800000;
+}
+
+.brutalist-card__button:active {
+  transform: translate(5px, 5px);
+  box-shadow: none;
+}
