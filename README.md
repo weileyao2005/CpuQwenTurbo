@@ -2,7 +2,7 @@
 
 [English](README_en.md) | 简体中文
 
-本项目是基于 [Qwen ASR](https://github.com/QwenLM/Qwen2-Audio) 及其 [C语言推理引擎移植版 (qwen.cpp/qwen-asr)](https://github.com/QwenLM/qwen.cpp) 的深度优化与扩展版本。
+本项目是基于 [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) 及其 [C语言推理引擎移植版 (antirez/qwen-asr)](https://github.com/antirez/qwen-asr) 的深度优化与扩展版本。
 
 我们通过对底层 C 语言推理架构的改造以及上层 Python 调度策略的重写，极大地提升了模型在桌面端（如 Windows/WSL 环境下）的识别速度和并发稳定性。
 
@@ -70,7 +70,7 @@ Voice_Recognition_Lite/
 
 ## 🔗 关于 Fork 与开源协议
 
-本项目底层深度依赖并修改了 [Qwen ASR C版本](https://github.com/QwenLM/qwen.cpp)。
+本项目底层深度依赖并修改了 [antirez/qwen-asr](https://github.com/antirez/qwen-asr)。
 目前该仓库作为独立仓库存在，但我们在 `qwen-asr` 子目录中严格保留了原作者的 `LICENSE` (MIT) 以及模型协议。
 
 **如果您想将本仓库与原版关联：**

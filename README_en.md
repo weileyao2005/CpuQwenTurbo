@@ -2,7 +2,7 @@
 
 English | [简体中文](README.md)
 
-This project is a deeply optimized and extended version based on [Qwen ASR](https://github.com/QwenLM/Qwen2-Audio) and its [C-language Inference Engine Port (qwen.cpp/qwen-asr)](https://github.com/QwenLM/qwen.cpp).
+This project is a deeply optimized and extended version based on [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) and its [C-language Inference Engine Port (antirez/qwen-asr)](https://github.com/antirez/qwen-asr).
 
 By refactoring the underlying C-language inference architecture and rewriting the high-level Python scheduling strategy, we have dramatically improved the model's recognition speed and concurrency stability on desktop environments (such as Windows/WSL).
 
@@ -70,7 +70,7 @@ Voice_Recognition_Lite/
 
 ## 🔗 About Forking and Open Source License
 
-The underlying layer of this project deeply relies on and modifies the [Qwen ASR C Version](https://github.com/QwenLM/qwen.cpp).
+The underlying layer of this project deeply relies on and modifies the [antirez/qwen-asr](https://github.com/antirez/qwen-asr).
 Currently, this repository exists as an independent repository, but we strictly retain the original author's `LICENSE` (MIT) and model agreement in the `qwen-asr` subdirectory.
 
 **If you want to associate this repository with the original one:**
