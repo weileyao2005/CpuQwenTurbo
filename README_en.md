@@ -8,7 +8,12 @@ By refactoring the underlying C-language inference architecture and rewriting th
 
 ---
 
-## 💡 Why This Project? What Are Our Advantages Over the Original?
+## 💡 Why This Project?
+
+**Core Motivation: Offloading Speech Recognition to CPU to Free Up Valuable GPU Resources.**
+In daily desktop environments or complex AI workflows, the GPU is often under high load (e.g., running large vision models, image generation, or gaming). If basic voice interaction has to compete for GPU VRAM and compute, it will cause the entire system to stutter. The goal of this project is to **utilize otherwise idle CPU resources for blazing-fast local speech recognition**, thereby completely liberating the GPU.
+
+Building on this, what are our advantages over the original C engine?
 
 In actual desktop-level interaction, although the original C engine is lightweight, there are some bottlenecks that hinder the ultimate experience. This repository has made **disruptive** low-level optimizations in the following core dimensions. Even if we **only compare the pure inference time (excluding cold start)**, our speed and concurrency capabilities far exceed the original:
 
@@ -68,13 +73,7 @@ Voice_Recognition_Lite/
 
 ---
 
-## 🔗 About Forking and Open Source License
+## 🔗 About Open Source License
 
-The underlying layer of this project deeply relies on and modifies the [antirez/qwen-asr](https://github.com/antirez/qwen-asr).
-Currently, this repository exists as an independent repository, but we strictly retain the original author's `LICENSE` (MIT) and model agreement in the `qwen-asr` subdirectory.
-
-**If you want to associate this repository with the original one:**
-Because this is an independently pushed repository, GitHub will not display `forked from ...`. If you wish to establish a connection at the GitHub level, you can choose to:
-1. Fork the original repository.
-2. Force push our current optimized code to your Forked repository to overwrite it.
-However, there are no compliance issues with directly using this repository, and we have fully paid tribute to the original author in the documentation and code.
+The underlying layer of this project deeply relies on and modifies [antirez/qwen-asr](https://github.com/antirez/qwen-asr).
+We strictly retain the original author's `LICENSE` (MIT) and model agreement in the `qwen-asr` subdirectory. We have fully paid tribute to the original author in the documentation and code, complying with open-source requirements.
